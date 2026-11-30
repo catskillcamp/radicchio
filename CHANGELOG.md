@@ -6,6 +6,14 @@ A fork catches up by running **Sync fork** (or `gh repo sync <username>/<repo-na
 
 ---
 
+## 1.21.0: logo on invoices and quotes
+
+- New, optional **logo** under setup → your details: attach an SVG (up to 200 KB), and it prints at the top of invoices, work reports and quotes, above the business name. **replace** and **remove** sit beside the preview.
+- It's stored as text in `S.business.logo`, so it syncs and backs up with the other business details.
+- It's shown as an `<img>` data URL (`logoHtml()` in `core/invoices.js`), so scripts inside an SVG never run.
+
+**Forks:** nothing to do. Sync fork, then add a logo in the app if you want one. A module that draws its own document can call `logoHtml()`.
+
 ## 1.20.1: "sync now" shows that it ran
 
 - Setup's Google Drive note now updates after every sync ("Last synced 10:07a"). Before, it could keep saying "Not synced yet" although syncs were working.
