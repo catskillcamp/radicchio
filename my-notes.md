@@ -4,7 +4,7 @@
 Tracking hours and weekly invoices for lunch-cooking work, plus a grocery budget tracker.
 
 ## Setup so far
-- Mac (macOS 14), Pixel phone. Repo cloned to ~/Projects/daybook.
+- Mac (macOS 14), Pixel phone. Repo cloned to ~/Projects/radicchio (renamed from daybook 2026-11-30).
 - gh installed from GitHub's .pkg (Homebrew doesn't support macOS 14).
 - config.js: modules time, groceries, look; Drive sync on (since 2026-11-30).
 
