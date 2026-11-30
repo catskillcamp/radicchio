@@ -6,6 +6,13 @@ A fork catches up by running **Sync fork** (or `gh repo sync <username>/<repo-na
 
 ---
 
+## 1.20.1: "sync now" shows that it ran
+
+- Setup's Google Drive note now updates after every sync ("Last synced 10:07a"). Before, it could keep saying "Not synced yet" although syncs were working.
+- **sync now** shows "syncing…" while it runs, then a toast: "synced — up to date" or "synced — changes from Drive".
+
+**Forks:** nothing to do.
+
 ## 2026-11-30: Google sign-in secret replaced
 
 - Staying signed in stopped working (`invalid_client`) because the Cloudflare secret didn't match Google's. A new secret is in place, and `ARCHITECTURE.md` explains how to spot and fix this.
