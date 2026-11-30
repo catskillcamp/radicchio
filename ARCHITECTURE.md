@@ -156,7 +156,7 @@ S = {
 **Sign-in.** Only the `drive.file` scope is requested, so the app sees just the files it created. There are two modes:
 
 - **With the server** (Cloudflare Pages, where `./api/google/ping` returns `{ok:true}`): Google's *code* flow. `functions/api/google/[action].js`:
-  - exchanges the code using `GOOGLE_CLIENT_SECRET` (a Cloudflare secret, set for Production and Preview);
+  - exchanges the code using `GOOGLE_CLIENT_SECRET` (a Cloudflare secret; see "Operating the live app" if sign-in fails);
   - keeps the refresh token in an AES-GCM-encrypted, HttpOnly, SameSite=Strict cookie on `/api/google`;
   - answers `POST /api/google/refresh` with fresh hourly tokens, so background syncs never need a tap.
 
@@ -221,7 +221,8 @@ On a synced device, a replace propagates like any other edit, so deletions inclu
   - `https://sawn-red-oak.github.io` (the old address, and forks sharing the client)
   - `http://localhost:8765`
 - A fork that shares the client needs its own origin added, e.g. `https://<username>.github.io`.
-- **Client secrets:** the newer one is in Cloudflare as `GOOGLE_CLIENT_SECRET` (Production and Preview). The original, ending `CMEY`, isn't used anywhere and can be disabled.
+- **Client secrets:** the one ending `k4CM` (made 2026-11-30) is in Cloudflare as `GOOGLE_CLIENT_SECRET` (Production). The one ending `xYx2` is unused and can be deleted. Google allows only two secrets per client.
+- **If sign-in fails with `invalid_client`,** the Cloudflare secret doesn't match Google's. Test it without a phone: a `POST /api/google/token` with header `X-Radicchio: 1` and body `{"code":"x","client_id":"<id>"}` should answer `invalid_grant`, not `invalid_client`. To fix it, add a new secret in Google Cloud (delete an old one first if there are two), paste it into the existing encrypted `GOOGLE_CLIENT_SECRET` in Cloudflare (Settings → Variables and secrets; type Secret, not Text), save, then **retry the production deployment**: Pages Functions only read new secrets after a redeploy.
 
 ## Testing (how it has been done)
 
