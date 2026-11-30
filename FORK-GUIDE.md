@@ -156,7 +156,7 @@ registerModule({id:"theme", css:":root{--bg:#1a0610;--fg:#f6e9ee;--dim:#c98aa4;-
 
 In the app itself, on the **setup** tab, set:
 
-- their business details, which print on invoices, and optionally a **logo** (an SVG file);
+- their business details, which print on invoices, and optionally a **logo** (an SVG file, with its height in pixels);
 - clients, with rates and invoice number prefixes;
 - rounding and payment terms;
 - the **file name prefix**, e.g. their initials, so saved files are named like "EM Invoice SK007".
