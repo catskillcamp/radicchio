@@ -10,8 +10,9 @@ Radicchio is a static web app: plain HTML, CSS and JavaScript, with no build ste
 
 | What | Where |
 |---|---|
-| Main repo | https://github.com/sawn-red-oak/daybook (to be renamed `radicchio` at plan step 7) |
-| Live app | https://sawn-red-oak.github.io/daybook/ (GitHub Pages from `main`; moves to Cloudflare Pages at step 7) |
+| Main repo | https://github.com/sawn-red-oak/radicchio (named `daybook` until 2026-11-25; GitHub redirects the old links) |
+| Live app | https://radicchio-time.pages.dev (Cloudflare Pages project `radicchio-time`, deployed from `main` on every push) |
+| Changes | `CHANGELOG.md`: what changed per version, and what forks need to do |
 | Google Cloud project | `radicchio-515819`, org eamon.llc. OAuth client "Radicchio web", ID in `config.js` |
 | Synced data | `Radicchio/radicchio-data.json` in each person's own Google Drive |
 | Plan and status | `Radicchio Plan.md` in Eamon's Drive, `Time Tracker` folder |
@@ -73,7 +74,7 @@ S = {
   months:     { "YYYY-MM": { <blockId>: {id, clientId, start, end (ms), place, tasks:[{t, at}],
                                          updatedAt, invoiceId?, invoiced?} } },
   invoices:   { <id>: {id, number, clientId, issued, due ("YYYY-MM-DD"), memo, mode:"block"|"day"|"total",
-                       desc, blockIds:[…], items:[{desc, qty, unit, rate, source:"manual"|"print"|"receipt",
+                       desc, blockIds:[…], items:[{desc, qty, unit, rate, source:"manual"|"print"|<a module's id>,
                        date?, category?, file?}], total (hours + items), hours,
                        snap:{rate, name, address, email}, createdAt, updatedAt} },
   quotes:     { <id>: {id, quote:true, clientId, number, title, mode:"items"|"lump", items:[{desc, qty, unit, rate}],
@@ -152,7 +153,17 @@ S = {
 - when the app goes to the background with a change pending;
 - on "sync now" and on a tap on the header status.
 
-**Sign-in.** Google Identity Services' token client uses the `drive.file` scope only, so the app sees just the files it created. Tokens last about an hour and can only be renewed from a user gesture, because Google uses a popup. So background syncs stop at status `tap`, and the header shows "tap to sync". Removing that limit needs a refresh token, which needs a server (planned with Cloudflare at step 7).
+**Sign-in.** Only the `drive.file` scope is requested, so the app sees just the files it created. There are two modes:
+
+- **With the server** (Cloudflare Pages, where `./api/google/ping` returns `{ok:true}`): Google's *code* flow. `functions/api/google/[action].js`:
+  - exchanges the code using `GOOGLE_CLIENT_SECRET` (a Cloudflare secret, set for Production and Preview);
+  - keeps the refresh token in an AES-GCM-encrypted, HttpOnly, SameSite=Strict cookie on `/api/google`;
+  - answers `POST /api/google/refresh` with fresh hourly tokens, so background syncs never need a tap.
+
+  `DRV.state.remembered` marks a device signed in this way. Requests must carry `X-Radicchio: 1`. Disconnecting calls `/api/google/signout`, which revokes the token.
+- **Without it** (GitHub Pages, localhost): the browser's token flow. Tokens last an hour and can only be renewed from a tap, so the header shows "tap to sync".
+
+The Google app must be **In production**: in Testing, refresh tokens expire after 7 days.
 
 **Documents.** `deliver(parts, text, mime, driveParts)` saves to `<driveFolder>/<driveParts…>` when Drive is connected, replacing a file of the same name. Otherwise it uses the connected folder (desktop) or the share sheet (phone). With Drive connected, the connected folder steps aside entirely, so Drive is the one copy every device mirrors.
 
@@ -178,7 +189,7 @@ On a synced device, a replace propagates like any other edit, so deletions inclu
 
 ## Releasing
 
-1. Work on a branch, then open a pull request to `main` and merge it. GitHub Pages publishes `main` within a minute or two.
+1. Work on a branch, then open a pull request to `main` and merge it. Cloudflare Pages deploys `main` to radicchio-time.pages.dev within a minute or two. Add a `CHANGELOG.md` entry with each change.
 2. Bump `VERSION` in `core/store.js` with each change. The service worker is network-first, and phones pick up a new version after opening the app once with signal and then reopening it.
 3. Any change to what people can do or set up also updates `FORK-GUIDE.md` in the same pull request.
 
@@ -202,10 +213,15 @@ On a synced device, a replace propagates like any other edit, so deletions inclu
 
 **Google Cloud** (`radicchio-515819`, Google Auth Platform):
 
-- Testing mode, audience External, `drive.file` scope only.
-- Test users: hello@eamon.llc, plus anyone sharing the client.
-- Allowed origins: `https://sawn-red-oak.github.io`, `http://localhost:8765`.
-- A fork that shares the client needs its own GitHub Pages origin added, and its owner added as a test user.
+- **In production** (published 2026-11-25), audience External, `drive.file` scope only. There's no logo, so Google's review isn't needed, and anyone with a Google account can connect; no tester list is needed.
+- Branding: homepage https://radicchio-time.pages.dev, privacy policy https://radicchio-time.pages.dev/privacy.
+- Allowed JavaScript origins:
+  - `https://radicchio-time.pages.dev`
+  - `https://radicchio-sign-in.radicchio-time.pages.dev` (the preview used to test sign-in)
+  - `https://sawn-red-oak.github.io` (the old address, and forks sharing the client)
+  - `http://localhost:8765`
+- A fork that shares the client needs its own origin added, e.g. `https://<username>.github.io`.
+- **Client secrets:** the newer one is in Cloudflare as `GOOGLE_CLIENT_SECRET` (Production and Preview). The original, ending `CMEY`, isn't used anywhere and can be disabled.
 
 ## Testing (how it has been done)
 

@@ -4,7 +4,7 @@ Radicchio is a small app for tracking the hours you work and turning them into i
 
 There are two ways in.
 
-**1. Just use it, with no setup.** Open https://sawn-red-oak.github.io/daybook/ on your phone, then add it to your home screen:
+**1. Just use it, with no setup.** Open https://radicchio-time.pages.dev on your phone, then add it to your home screen:
 
 - **Android:** Chrome → **⋮** → **Add to Home screen**.
 - **iPhone:** Safari → **Share** → **Add to Home Screen**.
@@ -21,7 +21,7 @@ Google Drive sync, which keeps your phone and computer in step, works on this sh
 
 You'll need the **Claude desktop app** on a Mac or Windows computer. Start a new session in its **Code** tab and say:
 
-> Read https://github.com/sawn-red-oak/daybook/blob/main/FORK-GUIDE.md and walk me through making my own version, one part at a time.
+> Read https://github.com/sawn-red-oak/radicchio/blob/main/FORK-GUIDE.md and walk me through making my own version, one part at a time.
 
 If someone gave you a personal note to go with this guide, attach it to that first message too.
 
@@ -55,7 +55,8 @@ A personal version is a **fork**: your own copy of the project on GitHub. You ch
 
 | Ready now | Coming later |
 |---|---|
-| Time tracking, invoices, work reports, quotes | Receipt and PDF scanning |
+| Time tracking, invoices, work reports, quotes | |
+| Staying signed in to Google, when hosted on Cloudflare Pages (no hourly "tap to sync") | |
 | Line items on invoices: flat fees and expenses, with or without hours | |
 | 3D print pricing and billing (the `prints` module) | |
 | Google Drive sync between devices; invoices and quotes saved to Drive | |
@@ -63,10 +64,10 @@ A personal version is a **fork**: your own copy of the project on GitHub. You ch
 | Backups, and import with a safe merge | |
 | Hosting your version free on GitHub Pages | |
 
-To see what's changed since this guide was written:
+`CHANGELOG.md` lists every change by version, and what a fork needs to do about each. Read it at the start of each session in an existing fork. To see the latest commits:
 
 ```sh
-gh api repos/sawn-red-oak/daybook/commits --jq '.[0:10][] | .commit.message | split("\n")[0]'
+gh api repos/sawn-red-oak/radicchio/commits --jq '.[0:10][] | .commit.message | split("\n")[0]'
 ```
 
 ---
@@ -118,7 +119,7 @@ Check with `git --version`, `gh --version`, and `python3 --version` (Mac) or `py
 2. Fork and download it into a folder that **isn't synced** by iCloud Drive, OneDrive, Google Drive or Dropbox, because syncing can damage git's files. On Windows, the Documents and Desktop folders are often synced by OneDrive, so use something like `C:\Users\<name>\code`.
    ```sh
    mkdir -p ~/code && cd ~/code
-   gh repo fork sawn-red-oak/daybook --clone --fork-name <repo-name>
+   gh repo fork sawn-red-oak/radicchio --clone --fork-name <repo-name>
    ```
    (On Windows: `mkdir $HOME\code; cd $HOME\code`, then the same `gh repo fork` line.)
 3. Move this Claude session into the new folder. From then on, Claude reads `CLAUDE.md` there automatically.
@@ -184,7 +185,7 @@ With sync on, every device signed in to the same Google account shares the same 
 
 It needs a Google Cloud **OAuth client ID** in `config.js` (`googleClientId`), and that client must allow their app's address. There are two ways:
 
-- **Share Eamon's** (friends and family): they send Eamon their GitHub username and Google email. He adds `https://<username>.github.io` as an allowed origin and their email as a test user in his "Radicchio" Google Cloud project. They keep the `googleClientId` already in `config.js`.
+- **Share Eamon's** (friends and family): they send Eamon their GitHub username, and he adds `https://<username>.github.io` as an allowed origin in his "Radicchio" Google Cloud project. They keep the `googleClientId` already in `config.js`.
 - **Their own Google Cloud project**, done once in a browser, signed in as them:
   1. https://console.cloud.google.com/projectcreate: create a project.
   2. https://console.cloud.google.com/apis/library/drive.googleapis.com: **Enable**.
@@ -193,7 +194,9 @@ It needs a Google Cloud **OAuth client ID** in `config.js` (`googleClientId`), a
   5. **Data Access → Add or remove scopes:** tick `…/auth/drive.file`, then **Update** and **Save**.
   6. **Clients → Create client:** Web application, with Authorized JavaScript origins `https://<username>.github.io` and `http://localhost:8000`. Copy the **Client ID** into `googleClientId` in `config.js`. The client secret isn't needed: don't copy it anywhere.
 
-Then, in the app: **setup → connect google drive**, and approve. Google warns that the app "hasn't verified" it; that's expected for a personal testing-mode app, so click **Continue**. The header then shows *synced*. Google's sign-in lasts an hour, and after that the header says *tap to sync*. Changes wait safely on the device until then.
+Then, in the app: **setup → connect google drive**, and approve. Google may warn that the app "hasn't verified" it; that's expected for a small personal app, so click **Continue**. The header then shows *synced*.
+
+On GitHub Pages, Google's sign-in lasts an hour, and after that the header says *tap to sync*; changes wait safely on the device until then. A version hosted on **Cloudflare Pages** can stay signed in instead: the server function in `functions/api/google/` runs there, given a `GOOGLE_CLIENT_SECRET` secret for the Google client (see `ARCHITECTURE.md` → Sync).
 
 `driveFolder` in `config.js` names the Drive folder (default "Radicchio").
 
@@ -229,7 +232,7 @@ A conflict in any other file means something outside `config.js`, `modules/`, th
 Don't edit `core/`. Open an issue on the main repo saying what's needed and why:
 
 ```sh
-gh issue create --repo sawn-red-oak/daybook --title "…" --body "…"
+gh issue create --repo sawn-red-oak/radicchio --title "…" --body "…"
 ```
 
 ---
