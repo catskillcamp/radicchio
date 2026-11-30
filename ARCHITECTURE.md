@@ -66,7 +66,7 @@ The built-in tabs (track, blocks, quotes) are static markup in `index.html` with
 S = {
   clients:    { <id>: {id, name, rate:"60", email, address, prefix:"SK", next:7, pad:3,
                        qprefix, qnext, qpad, updatedAt, deleted?} },
-  business:   {name, email, phone, address, terms, logo},           // printed on documents; logo is SVG text
+  business:   {name, email, phone, address, terms, logo, logoHeight}, // printed on documents; logo is SVG text, logoHeight px
   settings:   {round (minutes per rounding step: 0, 0.6, 6, 15, 30), roundMode:"nearest"|"up",
                net (days), currency, place:"onsite"|"remote", invoiceDir, dataDir, quoteDir, quoteValid,
                filePrefix:"EM"},                                      // saved files: "EM Invoice SK007"

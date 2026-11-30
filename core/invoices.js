@@ -109,7 +109,7 @@ function docCss(){return [
 ".invsheet,.invsheet *{text-transform:none}",
 ".invsheet .biz,.invsheet .tag h1,.invsheet .parties h2,.invsheet .period{",
 "  text-transform:uppercase}",
-".invsheet .logo{display:block;height:48px;width:auto;max-width:220px;object-fit:contain;object-position:left;margin:0 0 12px}",
+".invsheet .logo{display:block;height:48px;width:auto;max-width:100%;object-fit:contain;object-position:left;margin:0 0 12px}",
 ".invsheet .biz{font-size:15px;font-weight:600;margin:0 0 4px;text-transform:uppercase;letter-spacing:.1em}",
 ".invsheet .small{font-size:11px;color:#666;white-space:pre-line;line-height:1.5}",
 ".invsheet .tag{text-align:right;flex:none}",
@@ -176,9 +176,14 @@ function rateGroups(list,rateOf){
 /* The business logo (setup → your details), an SVG kept as text in
    S.business.logo. It goes in as an <img> data URL, so any script inside the
    SVG never runs, in the app or in a saved document. */
+var LOGO_H={min:16,max:160,def:48};
+function logoHeight(){
+  var h=Math.round(+(S.business&&S.business.logoHeight));
+  return isFinite(h)&&h?Math.min(LOGO_H.max,Math.max(LOGO_H.min,h)):LOGO_H.def;
+}
 function logoHtml(){
   var svg=(S.business&&S.business.logo)||"";
-  return svg?'<img class="logo" alt="" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'">':"";
+  return svg?'<img class="logo" alt="" style="height:'+logoHeight()+'px" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'">':"";
 }
 
 function docBody(doc,client,list,preview){

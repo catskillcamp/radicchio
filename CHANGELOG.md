@@ -6,6 +6,13 @@ A fork catches up by running **Sync fork** (or `gh repo sync <username>/<repo-na
 
 ---
 
+## 1.22.0: logo height
+
+- With a logo attached, setup shows **logo height (px)**: how tall it prints, from 16 to 160 (default 48). The width follows, up to the width of the header.
+- Stored as `S.business.logoHeight`; `logoHeight()` in `core/invoices.js` returns it clamped.
+
+**Forks:** nothing to do.
+
 ## 1.21.0: logo on invoices and quotes
 
 - New, optional **logo** under setup → your details: attach an SVG (up to 200 KB), and it prints at the top of invoices, work reports and quotes, above the business name. **replace** and **remove** sit beside the preview.
