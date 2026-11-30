@@ -2,7 +2,7 @@
 /* The data: one object S, kept in localStorage. Clients, time blocks by month,
    invoices, quotes. Also invoice numbering and hour rounding. */
 
-var VERSION="1.21.0";
+var VERSION="1.22.0";
 var LS="radicchio.v1", LSUI="radicchio.ui";
 /* Until v1.16 the app was called Daybook and kept its data under these keys.
    They are copied across once and then left alone, as a safety net. */
@@ -11,7 +11,7 @@ var OLD_LS="daybook.v1", OLD_LSUI="daybook.ui", OLD_SEEN="radicchio.daybook-seen
 /* ---------- state ---------- */
 function defaults(){return{
   clients:{},
-  business:{name:"",email:"",phone:"",address:"",terms:"",logo:""},
+  business:{name:"",email:"",phone:"",address:"",terms:"",logo:"",logoHeight:48},
   settings:{round:6,roundMode:"nearest",prefix:"",next:1,net:14,currency:"$",place:"onsite",
     invoiceDir:"Radicchio Invoices",dataDir:"Radicchio Data",quoteDir:"Radicchio Quotes",
     quoteValid:30, filePrefix:""},

@@ -64,8 +64,8 @@ function renderLogo(){
   var has=!!S.business.logo;
   if(has){
     var pv=el("div"); pv.style.cssText="background:#fff;padding:12px;display:inline-block;max-width:100%";
-    pv.innerHTML=logoHtml(); var im=pv.firstChild; im.style.margin="0"; im.style.height="48px";
-    im.style.width="auto"; im.style.maxWidth="220px"; im.style.display="block";
+    pv.innerHTML=logoHtml(); var im=pv.firstChild; im.style.margin="0";
+    im.style.width="auto"; im.style.maxWidth="100%"; im.style.display="block";
     row.appendChild(pv);
   }
   var pick=el("input"); pick.type="file"; pick.accept=".svg,image/svg+xml"; pick.hidden=true;
@@ -81,6 +81,19 @@ function renderLogo(){
     d.appendChild(rm);
   }
   row.appendChild(d);
+  if(has){
+    var hf=el("label","field"); hf.appendChild(el("span",null,"logo height (px)"));
+    var hi=el("input"); hi.type="number"; hi.min=LOGO_H.min; hi.max=LOGO_H.max; hi.step=1;
+    hi.inputMode="numeric"; hi.value=logoHeight(); hi.style.maxWidth="120px";
+    hi.onchange=function(){
+      var v=Math.round(+hi.value);
+      if(!isFinite(v)||!v) v=LOGO_H.def;
+      v=Math.min(LOGO_H.max,Math.max(LOGO_H.min,v));
+      S.business.logoHeight=v; save(); renderLogo();
+    };
+    hf.appendChild(hi); row.appendChild(hf);
+    row.appendChild(el("div","note","How tall the logo prints, from "+LOGO_H.min+" to "+LOGO_H.max+" pixels. The width follows."));
+  }
   if(!has) row.appendChild(el("div","note","Prints at the top of your invoices and quotes, above your business name."));
 }
 function attachLogo(f){
