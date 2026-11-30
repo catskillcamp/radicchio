@@ -6,7 +6,7 @@ Tracking hours and weekly invoices for lunch-cooking work, plus a grocery budget
 ## Setup so far
 - Mac (macOS 14), Pixel phone. Repo cloned to ~/Projects/daybook.
 - gh installed from GitHub's .pkg (Homebrew doesn't support macOS 14).
-- config.js: only the "time" module on; Drive sync off (googleClientId cleared).
+- config.js: modules time, groceries, look; Drive sync on (since 2026-11-30).
 
 ## Planned
 - "groceries" module: manual expense entry + optional receipt photo,
@@ -15,3 +15,8 @@ Tracking hours and weekly invoices for lunch-cooking work, plus a grocery budget
 ## Done
 - groceries module (budget, receipts, other expenses, billed weekly)
 - look module: Arial + graphite colours
+- 2026-11-30: caught up with Eamon's app (version 1.20.0). upstream now points
+  at sawn-red-oak/radicchio. Groceries and look modules work unchanged.
+- 2026-11-30: Google Drive sync turned on (googleClientId set to Eamon's shared
+  client). On GitHub Pages, sign-in lasts an hour; tap the header to sync again.
+  Receipt photos stay on the device where they were taken; they don't sync.

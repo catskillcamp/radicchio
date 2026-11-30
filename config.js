@@ -10,7 +10,7 @@ var CONFIG = {
   /* Google Drive sync: the OAuth client ID of a Google Cloud project whose
      allowed origins include this app's address (see "Google Drive sync" in
      FORK-GUIDE.md). Not a secret. "" keeps the app offline-only. */
-  googleClientId: "",
+  googleClientId: "159490205161-9o8k40c7ro83laj95r0em8vg9sj7nrva.apps.googleusercontent.com",
 
   /* The folder in Google Drive that holds the data, invoices and quotes. */
   driveFolder: "Radicchio",
