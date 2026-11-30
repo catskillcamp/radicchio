@@ -270,7 +270,8 @@ function driveSync(interactive){
     }
     DRV.state.lastSync=Date.now(); driveSaveState(); DRV.retried=false;
     driveSetStatus("synced");
-    if(changed){ renderAll(); if(UI.sheet) paintSheet() }
+    if(changed){ renderAll(); if(UI.sheet) paintSheet() } else renderDrive();   /* "Last synced …" */
+    if(interactive) toast(changed?"synced — changes from Drive":"synced — up to date");
   }).catch(function(e){
     /* a remembered device whose hourly token was rejected: renew and go again */
     if(e.retry&&!DRV.retried){ DRV.retried=true; DRV.again=true; return }
@@ -306,7 +307,9 @@ function renderDrive(){
   }
   var d=el("div"); d.style.display="flex"; d.style.justifyContent="space-between"; d.style.gap="10px"; d.style.alignItems="center";
   d.appendChild(el("span",null,DRV.state.email));
-  var sn=el("button","btn bare","sync now"); sn.onclick=function(){ driveSync(true) }; d.appendChild(sn);
+  var sn=el("button","btn bare","sync now");
+  sn.onclick=function(){ sn.textContent="syncing…"; sn.disabled=true; driveSync(true).then(renderDrive) };
+  d.appendChild(sn);
   row.appendChild(d);
   var when=DRV.state.lastSync?("Last synced "+t12(DRV.state.lastSync)+(ymd(DRV.state.lastSync)!==ymd(now())?" on "+dlong(DRV.state.lastSync):"")+"."):"Not synced yet.";
   row.appendChild(el("div","note",when+" Data and documents go to "+DRIVE_ROOT+"/ in this account's Drive."+
