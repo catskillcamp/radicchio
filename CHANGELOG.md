@@ -6,6 +6,12 @@ A fork catches up by running **Sync fork** (or `gh repo sync <username>/<repo-na
 
 ---
 
+## 2026-11-30: Google sign-in secret replaced
+
+- Staying signed in stopped working (`invalid_client`) because the Cloudflare secret didn't match Google's. A new secret is in place, and `ARCHITECTURE.md` explains how to spot and fix this.
+
+**Forks:** nothing to do. Forks on GitHub Pages don't use the secret.
+
 ## 1.20.0: stay signed in to Google (Cloudflare only)
 
 - On Cloudflare Pages, a small server function (`functions/api/google/[action].js`) keeps a device signed in to Google Drive. There's no more hourly "tap to sync".
