@@ -288,7 +288,7 @@ function quoteBody(doc,client,preview){
     return l.length?'<ul>'+l.map(function(x){return "<li>"+esc(x.t)+"</li>"}).join("")+'</ul>':"";
   }
   return (preview?'<div class="pv">Preview &mdash; nothing saved</div>':"")+
-  '<header><div><p class="biz">'+esc(biz.name||"")+'</p><div class="small">'+
+  '<header><div>'+logoHtml()+'<p class="biz">'+esc(biz.name||"")+'</p><div class="small">'+
   esc(biz.address||"")+(biz.email?"\n"+esc(biz.email):"")+(biz.phone?"\n"+esc(biz.phone):"")+
   '</div></div><div class="tag"><h1>Quote</h1><div class="no">'+esc(doc.number||"")+'</div>'+
   '<div class="small">Issued '+esc(dateWords(doc.issued))+

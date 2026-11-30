@@ -42,6 +42,7 @@ function renderSetup(){
   $("#bizPhone").value=S.business.phone||"";
   $("#bizAddr").value=S.business.address||"";
   $("#bizTerms").value=S.business.terms||"";
+  renderLogo();
   $("#setRound").value=String(+S.settings.round||0);
   $("#setRoundMode").value=S.settings.roundMode;
   $("#setNet").value=S.settings.net||0;
@@ -54,6 +55,44 @@ function renderSetup(){
   $("#setFilePrefix").value=S.settings.filePrefix||"";
   $("#filePrefixEg").textContent=((S.settings.filePrefix||"").trim()?(S.settings.filePrefix||"").trim()+" ":"")+"Invoice SK007";
   $("#ver").textContent=VERSION;
+}
+
+/* --- logo: an optional SVG that prints at the top of invoices and quotes --- */
+var LOGO_MAX=200*1024;
+function renderLogo(){
+  var row=$("#bizLogoRow"); if(!row) return; row.innerHTML="";
+  var has=!!S.business.logo;
+  if(has){
+    var pv=el("div"); pv.style.cssText="background:#fff;padding:12px;display:inline-block;max-width:100%";
+    pv.innerHTML=logoHtml(); var im=pv.firstChild; im.style.margin="0"; im.style.height="48px";
+    im.style.width="auto"; im.style.maxWidth="220px"; im.style.display="block";
+    row.appendChild(pv);
+  }
+  var pick=el("input"); pick.type="file"; pick.accept=".svg,image/svg+xml"; pick.hidden=true;
+  pick.onchange=function(){ var f=pick.files&&pick.files[0]; if(f) attachLogo(f) };
+  var d=el("div"); d.style.cssText="display:flex;gap:18px;align-items:center";
+  var b=el("button","btn"+(has?" bare":""),has?"replace":"attach svg"); b.type="button";
+  b.onclick=function(){ pick.click() };
+  d.appendChild(b); d.appendChild(pick);
+  if(has){
+    var rm=el("button","btn bare","remove"); rm.type="button";
+    rm.onclick=function(){ if(!rm.dataset.armed){rm.dataset.armed="1";rm.textContent="remove — tap again";return}
+      S.business.logo=""; save(); renderLogo(); toast("logo removed") };
+    d.appendChild(rm);
+  }
+  row.appendChild(d);
+  if(!has) row.appendChild(el("div","note","Prints at the top of your invoices and quotes, above your business name."));
+}
+function attachLogo(f){
+  if(f.size>LOGO_MAX){ toast("that file is too big — keep the logo under 200 KB"); return }
+  var r=new FileReader();
+  r.onload=function(){
+    var svg=String(r.result||"").replace(/^﻿/,"").trim();
+    if(!/<svg[\s>]/i.test(svg)){ toast("that doesn't look like an SVG file"); return }
+    S.business.logo=svg; save(); renderLogo(); toast("logo added");
+  };
+  r.onerror=function(){ toast("couldn't read that file") };
+  r.readAsText(f);
 }
 
 /* --- client --- */
